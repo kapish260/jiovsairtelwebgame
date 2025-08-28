@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecom Battle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .vote-animate {
+      animation: pulseScale 0.5s ease-in-out;
+    }
+    @keyframes pulseScale {
+      0% { transform: scale(1); box-shadow: none; }
+      50% { transform: scale(1.1); box-shadow: 0 0 25px rgba(255,255,255,0.6); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900 p-4">
+  <div class="max-w-4xl mx-auto relative z-10 text-center">
+
+    <!-- Header -->
+    <h1 id="battle-title" class="text-5xl md:text-6xl bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-6">
+      TELECOM BATTLE
+    </h1>
+    <p id="battle-cry" class="text-xl text-gray-300 mb-8">⚡ Speed demons clash!</p>
+
+    <!-- Score Cards -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-black/40 backdrop-blur-xl border border-blue-500/50 p-6 text-center rounded-2xl">
+        <div class="text-4xl mb-2">🛡️</div>
+        <div id="jio-score" class="text-3xl text-white mb-1">0</div>
+        <div class="text-blue-400">Jio Warriors</div>
+      </div>
+      <div class="bg-black/40 backdrop-blur-xl border border-purple-500/50 p-6 text-center rounded-2xl">
+        <div id="round-progress" class="text-2xl text-purple-400 mb-2">1 / 5</div>
+        <div class="text-white mb-2">Round Progress</div>
+        <div class="w-full bg-gray-700 rounded-full h-3">
+          <div id="progress-bar" class="bg-purple-500 h-3 rounded-full" style="width:20%"></div>
+        </div>
+      </div>
+      <div class="bg-black/40 backdrop-blur-xl border border-red-500/50 p-6 text-center rounded-2xl">
+        <div class="text-4xl mb-2">⚔️</div>
+        <div id="airtel-score" class="text-3xl text-white mb-1">0</div>
+        <div class="text-red-400">Airtel Knights</div>
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div id="category-box" class="bg-black/40 backdrop-blur-xl border border-white/20 p-8 text-center rounded-2xl">
+      <div id="category-emoji" class="text-7xl mb-4">⚡</div>
+      <h2 id="category-name" class="text-4xl text-white mb-3">Lightning Speed</h2>
+      <p id="category-description" class="text-gray-300 text-xl mb-8">
+        Who delivers the fastest internet experience?
+      </p>
+
+      <!-- Comparison Cards -->
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div id="jio-card" class="bg-gradient-to-br from-blue-500/20 to-blue-600/30 rounded-xl p-6 border-2 border-blue-500/50">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-2xl">🛡️</div>
+            <div>
+              <h3 class="text-2xl text-blue-400">Jio Power</h3>
+              <p id="jio-value" class="text-gray-200">Blazing Fast 5G</p>
+            </div>
+          </div>
+          <p class="text-white">Strength: <span id="jio-strength">92</span>%</p>
+          <p class="text-blue-300 mt-2">Per GB: ₹<span id="jio-cost">5</span></p>
+        </div>
+
+        <div id="airtel-card" class="bg-gradient-to-br from-red-500/20 to-red-600/30 rounded-xl p-6 border-2 border-red-500/50">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center text-2xl">⚔️</div>
+            <div>
+              <h3 class="text-2xl text-red-400">Airtel Power</h3>
+              <p id="airtel-value" class="text-gray-200">Ultra Speed 5G+</p>
+            </div>
+          </div>
+          <p class="text-white">Strength: <span id="airtel-strength">88</span>%</p>
+          <p class="text-red-300 mt-2">Per GB: ₹<span id="airtel-cost">6</span></p>
+        </div>
+      </div>
+
+      <!-- Voting Buttons -->
+      <div class="flex justify-center gap-6">
+        <button onclick="vote('jio')" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl text-white text-xl transition">
+          Vote Jio
+        </button>
+        <button onclick="vote('airtel')" class="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-xl text-white text-xl transition">
+          Vote Airtel
+        </button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results-box" class="hidden mt-10 text-white text-3xl"></div>
+  </div>
+
+  <script>
+    const categories = [
+      {
+        emoji: "⚡", name: "Lightning Speed", desc: "Who delivers the fastest internet experience?",
+        jioValue: "Blazing Fast 5G", airtelValue: "Ultra Speed 5G+", jioScore: 92, airtelScore: 88,
+        jioCost: 5, airtelCost: 6, cry: "Speed demons clash!"
+      },
+      {
+        emoji: "🗼", name: "Network Reach", desc: "Whose towers reach every corner of India?",
+        jioValue: "Pan-India Domination", airtelValue: "Nationwide Excellence", jioScore: 96, airtelScore: 93,
+        jioCost: 4, airtelCost: 5, cry: "Tower wars begin!"
+      },
+      {
+        emoji: "💎", name: "Value Champion", desc: "Who gives you more bang for your buck?",
+        jioValue: "Unbeatable Value", airtelValue: "Premium Worth", jioScore: 95, airtelScore: 82,
+        jioCost: 3, airtelCost: 6, cry: "Value battle royale!"
+      },
+      {
+        emoji: "🎬", name: "Entertainment Hub", desc: "Whose free apps rule your screen time?",
+        jioValue: "Cinema + TV + Music", airtelValue: "Xstream + Wynk Magic", jioScore: 90, airtelScore: 85,
+        jioCost: 4, airtelCost: 5, cry: "Entertainment showdown!"
+      },
+      {
+        emoji: "🛡️", name: "Care Warriors", desc: "Who rescues you faster when things go wrong?",
+        jioValue: "Digital-First Support", airtelValue: "24/7 Premium Care", jioScore: 84, airtelScore: 90,
+        jioCost: 6, airtelCost: 5, cry: "Support heroes assemble!"
+      }
+    ];
+
+    let currentIndex = 0;
+    let jioTotal = 0;
+    let airtelTotal = 0;
+
+    function loadCategory() {
+      const c = categories[currentIndex];
+      document.getElementById("category-emoji").innerText = c.emoji;
+      document.getElementById("category-name").innerText = c.name;
+      document.getElementById("category-description").innerText = c.desc;
+      document.getElementById("jio-value").innerText = c.jioValue;
+      document.getElementById("airtel-value").innerText = c.airtelValue;
+      document.getElementById("jio-strength").innerText = c.jioScore;
+      document.getElementById("airtel-strength").innerText = c.airtelScore;
+      document.getElementById("jio-cost").innerText = c.jioCost;
+      document.getElementById("airtel-cost").innerText = c.airtelCost;
+      document.getElementById("battle-cry").innerText = c.cry;
+      document.getElementById("round-progress").innerText = `${currentIndex + 1} / ${categories.length}`;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / categories.length) * 100}%`;
+    }
+
+    function vote(provider) {
+      const c = categories[currentIndex];
+      if (provider === "jio") {
+        jioTotal += c.jioScore;
+        document.getElementById("jio-score").innerText = jioTotal;
+        animateCard("jio-card");
+      } else {
+        airtelTotal += c.airtelScore;
+        document.getElementById("airtel-score").innerText = airtelTotal;
+        animateCard("airtel-card");
+      }
+
+      // Move to next after delay
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < categories.length) {
+          loadCategory();
+        } else {
+          showResults();
+        }
+      }, 600);
+    }
+
+    function animateCard(cardId) {
+      const card = document.getElementById(cardId);
+      card.classList.add("vote-animate");
+      setTimeout(() => card.classList.remove("vote-animate"), 500);
+    }
+
+    function showResults() {
+      document.getElementById("category-box").classList.add("hidden");
+      document.getElementById("battle-cry").innerText = "🏆 Battle Complete!";
+      let winner = "🤝 It's a Tie!";
+      if (jioTotal > airtelTotal) winner = "🛡️ Jio Wins!";
+      else if (airtelTotal > jioTotal) winner = "⚔️ Airtel Wins!";
+      document.getElementById("results-box").innerText = winner;
+      document.getElementById("results-box").classList.remove("hidden");
+    }
+
+    loadCategory();
+  </script>
+</body>
+</html>
